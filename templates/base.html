@@ -1,0 +1,39 @@
+{% from '_ikon.html' import ikon %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block judul %}{% endblock %} · {{ cfg.APP_NAME }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="samping">
+  <div class="merek">
+    <div class="logo">{{ ikon('hasil') }}</div>
+    <div><b>Pegawai Terbaik</b><small>{{ cfg.PERUSAHAAN }}</small></div>
+  </div>
+  <nav class="menu" aria-label="Menu utama">
+    <a href="{{ url_for('beranda') }}" class="{{ 'aktif' if aktif=='beranda' }}">{{ ikon('beranda') }} Beranda</a>
+    <div class="label">Data</div>
+    <a href="{{ url_for('pegawai') }}" class="{{ 'aktif' if aktif=='pegawai' }}">{{ ikon('pegawai') }} Pegawai</a>
+    <a href="{{ url_for('kriteria') }}" class="{{ 'aktif' if aktif=='kriteria' }}">{{ ikon('kriteria') }} Kriteria</a>
+    <a href="{{ url_for('penilaian') }}" class="{{ 'aktif' if aktif=='penilaian' }}">{{ ikon('penilaian') }} Penilaian</a>
+    <div class="label">Perhitungan</div>
+    <a href="{{ url_for('bobot') }}" class="{{ 'aktif' if aktif=='bobot' }}">{{ ikon('bobot') }} Bobot AHP</a>
+    <a href="{{ url_for('hasil') }}" class="{{ 'aktif' if aktif=='hasil' }}">{{ ikon('hasil') }} Hasil SMART</a>
+    <a href="{{ url_for('riwayat') }}" class="{{ 'aktif' if aktif=='riwayat' }}">{{ ikon('riwayat') }} Riwayat</a>
+    <div class="label">Lainnya</div>
+    <a href="{{ url_for('tentang') }}" class="{{ 'aktif' if aktif=='tentang' }}">{{ ikon('tentang') }} Tentang</a>
+  </nav>
+  <div class="kaki">{{ cfg.PERIODE }}<br>Mata kuliah {{ cfg.MATA_KULIAH }}</div>
+</aside>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="pesan {{ cat }}" role="status">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block isi %}{% endblock %}
+</main>
+{% block skrip %}{% endblock %}
+</body>
+</html>

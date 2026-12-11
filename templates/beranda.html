@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block judul %}Beranda{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Seleksi Pegawai Terbaik</h1>
+    <p>Bobot kriteria dihitung dengan AHP, lalu pegawai diperingkat dengan utilitas SMART. SAW dipakai sebagai pembanding.</p>
+  </div>
+  <a class="btn garis" href="{{ url_for('hasil') }}">Lihat langkah perhitungan {{ ikon('panah') }}</a>
+</div>
+
+{% if a %}
+{% set h = a.hasil %}{% set top = a.pegawai[h.order[0]] %}
+<div class="sorot">
+  <div>
+    <div class="eyebrow">Peringkat 1 · {{ cfg.PERIODE }}</div>
+    <h2>{{ top.nama }}</h2>
+    <p>{{ top.jabatan }}, Divisi {{ top.divisi }} · NIP {{ top.nip }}</p>
+  </div>
+  <div class="angka"><b>{{ '%.4f'|format(h.smart[h.order[0]]) }}</b><span>skor akhir SMART</span></div>
+  <div class="ringkas">
+    <div><span>Pegawai dinilai</span>{{ a.pegawai|length }} orang</div>
+    <div><span>Kriteria</span>{{ a.kriteria|length }} kriteria</div>
+    <div><span>Konsistensi AHP</span>CR {{ '%.4f'|format(a.ahp.cr) }} {{ '(konsisten)' if a.ahp.konsisten else '(belum konsisten)' }}</div>
+    <div><span>Kesesuaian SMART dan SAW</span>Spearman {{ '%.3f'|format(h.spearman) }}</div>
+  </div>
+</div>
+
+<section class="grid2" style="margin-top:32px">
+  <div class="panel">
+    <h2>Skor seluruh pegawai</h2>
+    <p class="sub">Batang amber menandai pegawai terbaik.</p>
+    <img class="grafik" src="data:image/png;base64,{{ grafik }}" alt="Grafik batang skor SMART seluruh pegawai">
+  </div>
+  <div>
+    <h2>Lima besar</h2>
+    <p class="sub">Urutan SMART, dengan peringkat SAW sebagai pembanding.</p>
+    <div class="panel" style="padding:0">
+      <table>
+        <thead><tr><th class="c">#</th><th>Pegawai</th><th class="n">SMART</th><th class="c">SAW</th></tr></thead>
+        <tbody>
+        {% for i in h.order[:5] %}{% set p = a.pegawai[i] %}
+          <tr class="{{ 'juara' if loop.first }}">
+            <td class="c"><span class="peringkat">{{ h.rank_smart[i] }}</span></td>
+            <td>{{ p.nama }}<div class="kecil">{{ p.jabatan }}</div></td>
+            <td class="n">{{ '%.4f'|format(h.smart[i]) }}</td>
+            <td class="c">{{ h.rank_saw[i] }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="kecil" style="margin-top:12px">
+      {% if terakhir %}Hasil terakhir disimpan {{ terakhir.strftime('%d-%m-%Y %H:%M') }}.{% else %}Hasil periode ini belum disimpan. Simpan dari halaman Hasil SMART.{% endif %}
+    </p>
+  </div>
+</section>
+{% else %}
+<div class="panel"><h2>Data belum cukup</h2><p class="sub">Tambahkan minimal 2 pegawai dan 2 kriteria, atau jalankan <code>python seed.py</code>.</p></div>
+{% endif %}
+{% endblock %}

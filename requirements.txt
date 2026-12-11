@@ -1,0 +1,7 @@
+Flask
+SQLAlchemy
+PyMySQL
+numpy
+pandas
+openpyxl
+matplotlib

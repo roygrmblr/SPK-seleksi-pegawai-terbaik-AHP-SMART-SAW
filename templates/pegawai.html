@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block judul %}Pegawai{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h1>Data Pegawai</h1><p>Alternatif yang ikut seleksi. Pegawai baru otomatis mendapat baris nilai 0 di menu Penilaian.</p></div>
+</div>
+<div class="grid-form">
+  <div class="panel" style="padding:0">
+    <div class="tabel-wrap">
+    <table>
+      <thead><tr><th>NIP</th><th>Nama</th><th>Jabatan</th><th>Divisi</th><th>Masuk</th><th></th></tr></thead>
+      <tbody>
+      {% for p in data %}
+        <tr>
+          <td class="kecil">{{ p.nip }}</td><td>{{ p.nama }}</td><td>{{ p.jabatan }}</td><td>{{ p.divisi }}</td>
+          <td class="kecil">{{ p.tgl_masuk or '-' }}</td>
+          <td><div class="aksi">
+            <a class="btn teks" href="?edit={{ p.id }}" aria-label="Ubah {{ p.nama }}">{{ ikon('ubah') }}</a>
+            <form method="post" action="{{ url_for('pegawai_hapus', pid=p.id) }}" onsubmit="return confirm('Hapus {{ p.nama }} beserta nilainya?')">
+              <button class="btn teks hapus" aria-label="Hapus {{ p.nama }}">{{ ikon('hapus') }}</button></form>
+          </div></td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="kecil">Belum ada pegawai.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <form class="panel" method="post" action="{{ url_for('pegawai_simpan') }}">
+    <h2>{{ 'Ubah pegawai' if edit else 'Tambah pegawai' }}</h2>
+    <p class="sub">{{ edit.nama if edit else 'Isi identitas pegawai.' }}</p>
+    {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+    <div class="f"><label for="nip">NIP</label><input id="nip" name="nip" required value="{{ edit.nip if edit }}" placeholder="SKM-2026-001"></div>
+    <div class="f"><label for="nama">Nama lengkap</label><input id="nama" name="nama" required value="{{ edit.nama if edit }}"></div>
+    <div class="f"><label for="jabatan">Jabatan</label><input id="jabatan" name="jabatan" required value="{{ edit.jabatan if edit }}"></div>
+    <div class="f"><label for="divisi">Divisi</label><input id="divisi" name="divisi" required value="{{ edit.divisi if edit }}"></div>
+    <div class="f"><label for="tgl">Tanggal masuk</label><input id="tgl" type="date" name="tgl_masuk" value="{{ edit.tgl_masuk if edit and edit.tgl_masuk }}"></div>
+    <div class="baris-tombol">
+      <button class="btn">{{ ikon('simpan') }} Simpan</button>
+      {% if edit %}<a class="btn garis" href="{{ url_for('pegawai') }}">Batal</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

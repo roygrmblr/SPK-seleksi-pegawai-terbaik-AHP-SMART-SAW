@@ -1,0 +1,19 @@
+{% macro ikon(n) -%}
+<svg class="ikon" viewBox="0 0 24 24" aria-hidden="true">
+{%- if n == 'beranda' %}<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/>
+{%- elif n == 'pegawai' %}<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>
+{%- elif n == 'kriteria' %}<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>
+{%- elif n == 'penilaian' %}<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>
+{%- elif n == 'bobot' %}<path d="M12 3v18M5 21h14"/><path d="M5 7h14"/><path d="m5 7-3 7a3 3 0 0 0 6 0Z"/><path d="m19 7-3 7a3 3 0 0 0 6 0Z"/>
+{%- elif n == 'hasil' %}<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>
+{%- elif n == 'riwayat' %}<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+{%- elif n == 'tentang' %}<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+{%- elif n == 'unduh' %}<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/>
+{%- elif n == 'tambah' %}<path d="M12 5v14M5 12h14"/>
+{%- elif n == 'ubah' %}<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>
+{%- elif n == 'hapus' %}<path d="M4 7h16M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13M9 7V4h6v3"/>
+{%- elif n == 'simpan' %}<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>
+{%- elif n == 'panah' %}<path d="M5 12h14M13 6l6 6-6 6"/>
+{%- endif %}
+</svg>
+{%- endmacro %}

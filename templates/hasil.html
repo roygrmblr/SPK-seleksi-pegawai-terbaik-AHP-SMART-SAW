@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block judul %}Hasil SMART{% endblock %}
+{% block isi %}
+{% set h = a.hasil %}{% set kr = a.kriteria %}{% set w = a.ahp.weights %}
+<div class="kepala">
+  <div><h1>Hasil Seleksi</h1><p>Perangkingan SMART dengan bobot AHP (CR {{ '%.4f'|format(a.ahp.cr) }}). Setiap langkah dapat dicocokkan dengan hitungan manual.</p></div>
+  <div class="baris-tombol">
+    <a class="btn garis" href="{{ url_for('hasil_excel') }}">{{ ikon('unduh') }} Unduh Excel</a>
+    <form method="post" action="{{ url_for('hasil_simpan') }}"><button class="btn">{{ ikon('simpan') }} Simpan hasil</button></form>
+  </div>
+</div>
+
+<nav class="tab" role="tablist">
+  <a href="#rank" data-tab="rank">1. Peringkat</a>
+  <a href="#matriks" data-tab="matriks">2. Matriks keputusan</a>
+  <a href="#util" data-tab="util">3. Utilitas</a>
+  <a href="#agregasi" data-tab="agregasi">4. Nilai akhir</a>
+  <a href="#saw" data-tab="saw">5. Pembanding SAW</a>
+  <a href="#sens" data-tab="sens">6. Sensitivitas</a>
+</nav>
+
+<div class="langkah" id="t-rank">
+  <div class="panel" style="padding:0"><div class="tabel-wrap"><table>
+    <thead><tr><th class="c">Peringkat</th><th>Pegawai</th><th>Jabatan</th><th class="n">Skor SMART</th><th class="n">Skor SAW</th><th class="c">Peringkat SAW</th><th>Keterangan</th></tr></thead>
+    <tbody>
+    {% for i in h.order %}{% set p = a.pegawai[i] %}
+      <tr class="{{ 'juara' if loop.first }}">
+        <td class="c"><span class="peringkat">{{ h.rank_smart[i] }}</span></td>
+        <td><b>{{ p.nama }}</b><div class="kecil">{{ p.nip }}</div></td>
+        <td>{{ p.jabatan }}<div class="kecil">{{ p.divisi }}</div></td>
+        <td class="n"><b>{{ '%.4f'|format(h.smart[i]) }}</b></td>
+        <td class="n">{{ '%.4f'|format(h.saw[i]) }}</td>
+        <td class="c">{{ h.rank_saw[i] }}</td>
+        <td class="kecil">{% if loop.index == 1 %}Pegawai terbaik{% elif loop.index <= 3 %}Kandidat penghargaan{% elif h.smart[i] < 0.3 %}Perlu pembinaan{% else %}-{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table></div></div>
+  <p class="kecil" style="margin-top:12px">Korelasi peringkat Spearman SMART terhadap SAW: <b>{{ '%.4f'|format(h.spearman) }}</b>. Nilai mendekati 1 berarti kedua metode memberi urutan yang searah.</p>
+</div>
+
+<div class="langkah" id="t-matriks">
+  <p class="sub">Nilai aktual X dari menu Penilaian, beserta nilai minimum dan maksimum tiap kriteria.</p>
+  <div class="panel" style="padding:0"><div class="tabel-wrap"><table>
+    <thead><tr><th>Pegawai</th>{% for k in kr %}<th class="n">{{ k.kode }} <span class="tag {{ k.atribut }}">{{ k.atribut }}</span></th>{% endfor %}</tr></thead>
+    <tbody>{% for p in a.pegawai %}{% set i = loop.index0 %}<tr><td>{{ p.nama }}</td>
+      {% for v in a.X[i] %}<td class="n">{{ '%g'|format(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    <tfoot>
+      <tr><td>Maks</td>{% for j in range(kr|length) %}<td class="n">{{ '%g'|format(a.X|map(attribute=j)|max) }}</td>{% endfor %}</tr>
+      <tr><td>Min</td>{% for j in range(kr|length) %}<td class="n">{{ '%g'|format(a.X|map(attribute=j)|min) }}</td>{% endfor %}</tr>
+      <tr><td>Bobot AHP</td>{% for v in w %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}</tr>
+    </tfoot>
+  </table></div></div>
+</div>
+
+<div class="langkah" id="t-util">
+  <div class="rumus">Benefit: u(x) = (x − min) / (max − min) &nbsp;&nbsp;·&nbsp;&nbsp; Cost: u(x) = (max − x) / (max − min)</div>
+  <div class="panel" style="padding:0"><div class="tabel-wrap"><table>
+    <thead><tr><th>Pegawai</th>{% for k in kr %}<th class="n">{{ k.kode }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for p in a.pegawai %}{% set i = loop.index0 %}<tr><td>{{ p.nama }}</td>
+      {% for v in h.utility[i] %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+
+<div class="langkah" id="t-agregasi">
+  <div class="rumus">V(a<sub>i</sub>) = Σ w<sub>j</sub> · u<sub>j</sub>(a<sub>i</sub>)</div>
+  <div class="panel" style="padding:0"><div class="tabel-wrap"><table>
+    <thead><tr><th>Pegawai</th>{% for k in kr %}<th class="n">{{ k.kode }} × {{ '%.4f'|format(w[loop.index0]) }}</th>{% endfor %}<th class="n">V(a<sub>i</sub>)</th></tr></thead>
+    <tbody>{% for p in a.pegawai %}{% set i = loop.index0 %}<tr><td>{{ p.nama }}</td>
+      {% for v in h.aggregation[i] %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}
+      <td class="n"><b>{{ '%.4f'|format(h.smart[i]) }}</b></td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+
+<div class="langkah" id="t-saw">
+  <div class="rumus">Benefit: r = x / max &nbsp;·&nbsp; Cost: r = min / x &nbsp;·&nbsp; V<sub>i</sub> = Σ w<sub>j</sub> · r<sub>ij</sub></div>
+  <div class="panel" style="padding:0"><div class="tabel-wrap"><table>
+    <thead><tr><th>Pegawai</th>{% for k in kr %}<th class="n">r {{ k.kode }}</th>{% endfor %}<th class="n">V SAW</th><th class="c">Peringkat</th></tr></thead>
+    <tbody>{% for p in a.pegawai %}{% set i = loop.index0 %}<tr><td>{{ p.nama }}</td>
+      {% for v in h.saw_norm[i] %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}
+      <td class="n"><b>{{ '%.4f'|format(h.saw[i]) }}</b></td><td class="c">{{ h.rank_saw[i] }}</td></tr>{% endfor %}</tbody>
+  </table></div></div>
+</div>
+
+<div class="langkah" id="t-sens">
+  <div class="grid2">
+    <div class="panel">
+      <h2>Analisis sensitivitas (OAT)</h2>
+      <p class="sub">Bobot satu kriteria digeser dari 0 sampai 1, bobot lain menyesuaikan secara proporsional. Lima besar ditampilkan.</p>
+      <img class="grafik" src="data:image/png;base64,{{ sens }}" alt="Grafik sensitivitas skor terhadap bobot {{ kr[target].nama }}">
+    </div>
+    <div class="panel">
+      <h2>Pilih kriteria</h2>
+      <p class="sub">Garis putus-putus menunjukkan bobot AHP saat ini.</p>
+      <form method="get" action="{{ url_for('hasil') }}">
+        <div class="f"><select name="k" onchange="this.form.action='{{ url_for('hasil') }}#sens'; this.form.submit()" aria-label="Kriteria untuk analisis sensitivitas">
+          {% for k in kr %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == target }}>{{ k.kode }} {{ k.nama }}</option>{% endfor %}
+        </select></div>
+        <noscript><button class="btn">Tampilkan</button></noscript>
+      </form>
+      <p class="kecil">Jika garis pegawai saling memotong dekat garis putus-putus, peringkat sensitif terhadap bobot kriteria tersebut.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block skrip %}
+<script>
+(function () {
+  var links = document.querySelectorAll('.tab a');
+  function buka(id) {
+    if (!document.getElementById('t-' + id)) id = 'rank';
+    document.querySelectorAll('.langkah').forEach(function (el) { el.style.display = el.id === 't-' + id ? 'block' : 'none'; });
+    links.forEach(function (a) { a.classList.toggle('aktif', a.dataset.tab === id); });
+  }
+  links.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); history.replaceState(null, '', '#' + a.dataset.tab); buka(a.dataset.tab); }); });
+  window.addEventListener('hashchange', function () { buka(location.hash.slice(1)); });
+  buka(location.hash.slice(1));
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block judul %}Kriteria{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h1>Kriteria Penilaian</h1><p>Benefit: makin besar makin baik. Cost: makin kecil makin baik. Bobot diambil dari hasil AHP.</p></div>
+</div>
+<div class="grid-form">
+  <div class="panel" style="padding:0">
+    <div class="tabel-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Kriteria</th><th>Atribut</th><th>Satuan</th><th class="n">Bobot AHP</th><th></th></tr></thead>
+      <tbody>
+      {% for k in data %}
+        <tr>
+          <td><b>{{ k.kode }}</b></td>
+          <td>{{ k.nama }}<div class="kecil">{{ k.keterangan or '' }}</div></td>
+          <td><span class="tag {{ k.atribut }}">{{ k.atribut|capitalize }}</span></td>
+          <td class="kecil">{{ k.satuan or '-' }}</td>
+          <td class="n">{{ '%.4f'|format(bobot[k.id]) if k.id in bobot else '-' }}</td>
+          <td><div class="aksi">
+            <a class="btn teks" href="?edit={{ k.id }}" aria-label="Ubah {{ k.kode }}">{{ ikon('ubah') }}</a>
+            <form method="post" action="{{ url_for('kriteria_hapus', kid=k.id) }}" onsubmit="return confirm('Hapus kriteria {{ k.kode }}? Nilai dan perbandingannya ikut terhapus.')">
+              <button class="btn teks hapus" aria-label="Hapus {{ k.kode }}">{{ ikon('hapus') }}</button></form>
+          </div></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <form class="panel" method="post" action="{{ url_for('kriteria_simpan') }}">
+    <h2>{{ 'Ubah kriteria' if edit else 'Tambah kriteria' }}</h2>
+    <p class="sub">{{ (edit.kode ~ ' ' ~ edit.nama) if edit else 'Kriteria baru mulai dengan perbandingan 1 (sama penting).' }}</p>
+    {% if edit %}<input type="hidden" name="id" value="{{ edit.id }}">{% endif %}
+    <div class="f"><label for="kode">Kode</label><input id="kode" name="kode" required maxlength="5" value="{{ edit.kode if edit }}" placeholder="C6"></div>
+    <div class="f"><label for="nama">Nama kriteria</label><input id="nama" name="nama" required value="{{ edit.nama if edit }}"></div>
+    <div class="f"><label for="atribut">Atribut</label>
+      <select id="atribut" name="atribut">
+        <option value="benefit" {{ 'selected' if edit and edit.atribut=='benefit' }}>Benefit</option>
+        <option value="cost" {{ 'selected' if edit and edit.atribut=='cost' }}>Cost</option>
+      </select></div>
+    <div class="f"><label for="satuan">Satuan</label><input id="satuan" name="satuan" value="{{ edit.satuan if edit and edit.satuan }}" placeholder="Skor 1-100"></div>
+    <div class="f"><label for="ket">Keterangan</label><textarea id="ket" name="keterangan" rows="3">{{ edit.keterangan if edit and edit.keterangan }}</textarea></div>
+    <div class="baris-tombol">
+      <button class="btn">{{ ikon('simpan') }} Simpan</button>
+      {% if edit %}<a class="btn garis" href="{{ url_for('kriteria') }}">Batal</a>{% endif %}
+    </div>
+  </form>
+</div>
+{% endblock %}

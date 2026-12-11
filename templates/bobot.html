@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block judul %}Bobot AHP{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h1>Bobot Kriteria (AHP)</h1><p>Bandingkan setiap pasangan kriteria memakai skala Saaty 1–9. Bobot dipakai jika CR ≤ 0,10.</p></div>
+</div>
+{% if r %}
+<div class="status {{ '' if r.konsisten else 'salah' }}">
+  <b>CR {{ '%.4f'|format(r.cr) }}</b>
+  <span>{{ 'Penilaian konsisten, bobot siap dipakai.' if r.konsisten else 'Penilaian belum konsisten. Ubah perbandingan yang saling bertentangan.' }}</span>
+</div>
+
+<div class="grid2">
+<form method="post" class="panel">
+  <h2>Perbandingan berpasangan</h2>
+  <p class="sub">Pilih seberapa penting kriteria kiri dibanding kriteria kanan.</p>
+  {% for ki in kriteria %}{% set i = loop.index0 %}
+    {% for kj in kriteria[i+1:] %}{% set j = i + loop.index %}{% set cur = r.matrix[i][j] %}
+    <div class="pair">
+      <span class="ka"><b>{{ ki.kode }}</b><small>{{ ki.nama }}</small></span>
+      <select name="p_{{ ki.id }}_{{ kj.id }}" aria-label="{{ ki.kode }} dibanding {{ kj.kode }}">
+        {% for v in skala %}
+          {% if v > 1 %}{% set lbl = '%d · %s %s'|format(v, ki.kode, verbal[v|int]) %}
+          {% elif v == 1 %}{% set lbl = '1 · sama penting' %}
+          {% else %}{% set m = (1/v)|round|int %}{% set lbl = '1/%d · %s %s'|format(m, kj.kode, verbal[m]) %}{% endif %}
+          <option value="{{ v }}" {{ 'selected' if (cur - v)|abs < 0.001 }}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+      <span><b>{{ kj.kode }}</b><small>{{ kj.nama }}</small></span>
+    </div>
+    {% endfor %}
+  {% endfor %}
+  <div style="margin-top:24px"><button class="btn">{{ ikon('simpan') }} Simpan dan hitung ulang</button></div>
+</form>
+
+<div>
+  <div class="panel">
+    <h2>Bobot prioritas</h2>
+    <p class="sub">Rata-rata baris matriks ternormalisasi.</p>
+    <table>
+      <thead><tr><th>Kriteria</th><th class="n">Bobot</th><th class="n">Persen</th></tr></thead>
+      <tbody>
+      {% for k in kriteria %}
+        <tr><td><b>{{ k.kode }}</b> {{ k.nama }}</td><td class="n">{{ '%.4f'|format(r.weights[loop.index0]) }}</td>
+            <td class="n">{{ '%.2f'|format(r.weights[loop.index0]*100) }}%</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><td>Jumlah</td><td class="n">{{ '%.4f'|format(r.weights|sum) }}</td><td class="n">100%</td></tr></tfoot>
+    </table>
+    <div class="metrik" style="margin-top:20px">
+      <div><span>λ maks</span><b>{{ '%.4f'|format(r.lambda_max) }}</b></div>
+      <div><span>CI</span><b>{{ '%.4f'|format(r.ci) }}</b></div>
+      <div><span>RI (n={{ kriteria|length }})</span><b>{{ '%.2f'|format(r.ri) }}</b></div>
+      <div><span>CR</span><b>{{ '%.4f'|format(r.cr) }}</b></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<section class="panel">
+  <h2>Matriks perbandingan dan normalisasi</h2>
+  <p class="sub">Kiri: nilai perbandingan (desimal) beserta jumlah kolom. Kanan: tiap sel dibagi jumlah kolomnya.</p>
+  <div class="grid2" style="grid-template-columns:1fr 1fr">
+    <div class="tabel-wrap"><table>
+      <thead><tr><th></th>{% for k in kriteria %}<th class="n">{{ k.kode }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in r.matrix %}<tr><td><b>{{ kriteria[loop.index0].kode }}</b></td>
+        {% for v in row %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      <tfoot><tr><td>Σ</td>{% for v in r.col_sum %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}</tr></tfoot>
+    </table></div>
+    <div class="tabel-wrap"><table>
+      <thead><tr><th></th>{% for k in kriteria %}<th class="n">{{ k.kode }}</th>{% endfor %}<th class="n">Bobot</th></tr></thead>
+      <tbody>{% for row in r.normalized %}<tr><td><b>{{ kriteria[loop.index0].kode }}</b></td>
+        {% for v in row %}<td class="n">{{ '%.4f'|format(v) }}</td>{% endfor %}
+        <td class="n"><b>{{ '%.4f'|format(r.weights[loop.index0]) }}</b></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </div>
+</section>
+{% else %}
+<div class="panel"><p>Tambahkan minimal 2 kriteria.</p></div>
+{% endif %}
+{% endblock %}

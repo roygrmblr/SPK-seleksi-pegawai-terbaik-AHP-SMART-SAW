@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block judul %}Penilaian{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div><h1>Matriks Penilaian</h1><p>Nilai aktual tiap pegawai pada setiap kriteria. Ubah angka di tabel lalu simpan sekaligus.</p></div>
+</div>
+<form method="post" class="panel" style="padding:0">
+  <div class="tabel-wrap">
+  <table>
+    <thead>
+      <tr><th>Pegawai</th>
+      {% for k in kriteria %}<th class="n">{{ k.kode }}<div class="kecil" style="text-transform:none;letter-spacing:0;font-weight:400">{{ k.nama }}<br>{{ k.atribut }} · {{ k.satuan }}</div></th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in pegawai %}{% set i = loop.index0 %}
+      <tr>
+        <td>{{ p.nama }}<div class="kecil">{{ p.nip }}</div></td>
+        {% for k in kriteria %}
+        <td class="n"><input class="sel-nilai" name="n_{{ p.id }}_{{ k.id }}" value="{{ '%g'|format(X[i][loop.index0]) }}" inputmode="decimal" aria-label="Nilai {{ k.nama }} untuk {{ p.nama }}"></td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div style="padding:16px 24px" class="baris-tombol">
+    <button class="btn">{{ ikon('simpan') }} Simpan semua nilai</button>
+    <a class="btn garis" href="{{ url_for('hasil') }}">Hitung hasil {{ ikon('panah') }}</a>
+  </div>
+</form>
+{% endblock %}

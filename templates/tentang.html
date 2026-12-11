@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block judul %}Tentang{% endblock %}
+{% block isi %}
+<div class="kepala"><div><h1>Tentang Aplikasi</h1><p>Tugas kelompok mata kuliah {{ cfg.MATA_KULIAH }}, Program Studi Teknik Informatika, Universitas Pamulang.</p></div></div>
+<div class="grid2">
+  <div class="panel">
+    <h2>Alur metode</h2>
+    <p class="sub">Tiga tahap yang dijalankan aplikasi setiap kali data berubah.</p>
+    <ol style="padding-left:20px;margin:0">
+      <li style="margin-bottom:12px"><b>AHP</b> menyusun bobot kriteria dari matriks perbandingan berpasangan skala Saaty, lalu menguji konsistensinya (CR ≤ 0,10).</li>
+      <li style="margin-bottom:12px"><b>SMART</b> mengubah nilai aktual menjadi utilitas 0–1 dan menjumlahkannya dengan bobot AHP. Skor tertinggi menjadi pegawai terbaik.</li>
+      <li><b>SAW</b> menghitung ulang dengan normalisasi rasio sebagai pembanding, lalu kesesuaian urutan diukur dengan korelasi Spearman.</li>
+    </ol>
+    <p class="kecil" style="margin-top:16px">Teknologi: Python Flask, SQLAlchemy, MariaDB/MySQL, NumPy, Pandas, Matplotlib.</p>
+  </div>
+  <div class="panel">
+    <h2>Kelompok</h2>
+    <p class="sub">Dosen pengampu: <b>{{ cfg.DOSEN }}</b></p>
+    <ul class="tim">{% for nim, nama in cfg.ANGGOTA %}<li><span>{{ nama }}</span><span class="kecil">{{ nim }}</span></li>{% endfor %}</ul>
+  </div>
+</div>
+{% endblock %}

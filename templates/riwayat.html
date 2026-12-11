@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block judul %}Riwayat{% endblock %}
+{% block isi %}
+<div class="kepala"><div><h1>Riwayat Hasil</h1><p>Isi tabel hasil_seleksi. Menyimpan ulang pada periode yang sama akan menimpa hasil lama.</p></div></div>
+<div class="panel" style="padding:0"><div class="tabel-wrap"><table>
+  <thead><tr><th>Periode</th><th class="c">Peringkat</th><th>Pegawai</th><th class="n">Skor SMART</th><th class="n">Skor SAW</th><th>Disimpan</th></tr></thead>
+  <tbody>
+  {% for d in data %}
+    <tr class="{{ 'juara' if d.peringkat == 1 }}"><td class="kecil">{{ d.periode }}</td><td class="c"><span class="peringkat">{{ d.peringkat }}</span></td>
+      <td>{{ d.pegawai.nama }}</td><td class="n">{{ '%.4f'|format(d.skor_smart) }}</td><td class="n">{{ '%.4f'|format(d.skor_saw) }}</td>
+      <td class="kecil">{{ d.disimpan.strftime('%d-%m-%Y %H:%M') }}</td></tr>
+  {% else %}<tr><td colspan="6" class="kecil">Belum ada hasil tersimpan. Buka Hasil SMART lalu tekan Simpan hasil.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}
